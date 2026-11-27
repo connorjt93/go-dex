@@ -1,6 +1,18 @@
 package main
-import "fmt"
+
+import (
+	"go_dex/internal/dextools"
+	"time"
+)
 
 func main() {
-	fmt.Println("Hello, World!")
+
+	timeout := 5 * time.Minute
+	cfg := &config{
+		commands: getCommands(),
+		next:     "https://pokeapi.co/api/v2/location-area/",
+		previous: "",
+		cache:    dextools.NewCache(timeout),
+	}
+	startRepl(cfg)
 }
