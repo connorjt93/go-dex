@@ -7,8 +7,12 @@ import (
 	"net/http"
 )
 
-func commandExplore(cfg *config, location string) error {
+func commandExplore(cfg *config, location ...string) error {
+	if len(location) == 0 {
+		return fmt.Errorf("no location specified")
+	}
 
+	locURL := fmt.Sprintf("https://pokeapi.co/api/v2/location-area/%s", location[0])
 	type PokemonEncounters struct {
 		PokemonEncounters []struct {
 			Pokemon struct {
@@ -19,7 +23,7 @@ func commandExplore(cfg *config, location string) error {
 	}
 	var encounters PokemonEncounters
 	//checks if the location data is available in the cache
-	if cachedData, _ := cfg.cache.Get(location); cachedData != nil {
+	if cachedData, _ := cfg.cache.Get(locURL); cachedData != nil {
 		err := json.Unmarshal([]byte(cachedData), &encounters)
 		if err != nil {
 			return err
@@ -27,11 +31,12 @@ func commandExplore(cfg *config, location string) error {
 		for _, encounter := range encounters.PokemonEncounters {
 			fmt.Println(encounter.Pokemon.Name)
 		}
+		fmt.Println("Data loaded from cache")
 		return nil
 	}
 
 	//fetches the Pokemon encounters for the given location
-	resp, err := http.Get("https://pokeapi.co/api/v2/location-area/" + location)
+	resp, err := http.Get(locURL)
 	if err != nil {
 		fmt.Println("Error fetching location data:", err)
 		return err
@@ -54,7 +59,7 @@ func commandExplore(cfg *config, location string) error {
 		fmt.Println(encounter.Pokemon.Name)
 	}
 	//caches the fetched data for future use
-	cfg.cache.Add(location, body)
+	cfg.cache.Add(locURL, body)
 
 	return nil
 }

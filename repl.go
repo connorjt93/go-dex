@@ -2,7 +2,6 @@ package main
 
 import (
 	"bufio"
-	"fmt"
 	"go_dex/internal/dextools"
 	"os"
 	"strings"
@@ -11,7 +10,7 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 type config struct {
@@ -46,18 +45,7 @@ func getCommands() map[string]cliCommand {
 		"explore": {
 			name:        "explore",
 			description: "Explore a location for Pokemon encounters",
-			callback: func(cfg *config) error {
-				fmt.Println("listing args:", os.Args)
-
-				if len(os.Args) != 0 {
-					println("Usage: explore <location>")
-					return nil
-				}
-				fmt.Println("Exploring location:", os.Args[1])
-				location := os.Args[1]
-				fmt.Println("Location to explore:", location)
-				return commandExplore(cfg, location)
-			},
+			callback:    commandExplore,
 		},
 	}
 }
@@ -85,8 +73,9 @@ func startRepl(cfg *config) {
 			continue
 		}
 		cmd, exists := commands[words[0]]
+		args := words[1:]
 		if exists {
-			err := cmd.callback(cfg)
+			err := cmd.callback(cfg, args...)
 			if err != nil {
 				println("Error:", err.Error())
 			}
