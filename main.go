@@ -13,6 +13,7 @@ func main() {
 		next:     "https://pokeapi.co/api/v2/location-area/",
 		previous: "",
 		cache:    dextools.NewCache(timeout),
+		pokedex:  make(map[string]Pokemon),
 	}
 	startRepl(cfg)
 }

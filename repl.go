@@ -18,6 +18,7 @@ type config struct {
 	next     string
 	previous string
 	cache    *dextools.Cache
+	pokedex  map[string]Pokemon
 }
 
 func getCommands() map[string]cliCommand {
@@ -47,12 +48,31 @@ func getCommands() map[string]cliCommand {
 			description: "Explore a location for Pokemon encounters",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch",
+			description: "Attempt to catch a Pokemon",
+			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Inspect a Pokemon in your Pokedex",
+			callback:    commandInspect,
+		},
+		"view": {
+			name:        "view",
+			description: "View all caught Pokemon in your Pokedex",
+			callback:    commandView,
+		},
 	}
 }
 
 func cleanInput(text string) []string {
 	words := strings.Fields(strings.ToLower(text))
 	return words
+}
+
+func addPokemon(cfg *config, pkmn Pokemon) {
+	cfg.pokedex[pkmn.Name] = pkmn
 }
 
 func startRepl(cfg *config) {
